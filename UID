@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ภาพหน้าจอเป็นธีมสี</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical office tool, plain Thai, three steps
+   IDEA: a paint shop: bring a photo of the wall, try colours on it
+   PICTURE: the rebuilt screen itself, re-coloured live
+   COLOUR and TYPE: the chosen theme drives everything; Noto Sans Thai
+   LAYOUT: upload, colours, preview, code */
+:root{color-scheme:light dark;--pri:#1a7f6e;--pri-h:#136456;--on:#fff;--soft:#f2f7f5;--tint:#e8f3ef;--bg:#eef3f1;--card:#fff;--field:#fff;--ink:#1d2b27;--mut:#5d6b67;--line:#dfe6e3;--req:#c0392b;--rad:8px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,12px)}
+h1{font-size:clamp(22px,3vw,30px);margin:0 0 4px;font-weight:700;line-height:1.2}
+.sub{color:var(--mut);margin:0 0 18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box>b{display:block;margin-bottom:10px;font-size:16px}
+.up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.drop{border:2px dashed var(--line);border-radius:10px;min-height:120px;display:flex;align-items:center;justify-content:center;gap:16px;padding:12px;cursor:pointer;text-align:center;color:var(--mut)}
+.drop.over{border-color:var(--pri);background:var(--tint)}
+.drop img{max-height:110px;max-width:220px;border-radius:6px;border:1px solid var(--line)}
+.go{min-height:52px;padding:8px 26px;background:var(--pri);color:var(--on);border:0;border-radius:var(--rad);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.st{font-size:14px;color:var(--mut);margin:10px 0 0;min-height:22px}
+.st.err{color:var(--req)}
+.keyb{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.keyb summary{cursor:pointer;font-weight:600;font-size:14px;min-height:30px}
+.kr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+.kr input[type=password]{flex:1;min-width:220px;min-height:42px;font:inherit;font-size:16px;padding:6px 12px;border:1px solid var(--line);border-radius:var(--rad);background:var(--field);color:var(--ink)}
+.ck{display:flex;align-items:center;gap:6px;font-size:14px}
+.keyb a{color:var(--pri)}
+.ctl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr);gap:18px}
+.step b{display:block;margin-bottom:8px}
+.dots{display:flex;flex-wrap:wrap;gap:8px}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.dot[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.own{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mut)}
+.own input{width:44px;height:34px;padding:2px;cursor:pointer}
+.modes{display:flex;flex-direction:column;gap:8px}
+.mode{min-height:42px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:var(--rad);font:inherit;cursor:pointer}
+.mode[aria-pressed=true]{border:2px solid var(--pri);font-weight:700}
+.big{width:100%;min-height:46px;margin-bottom:8px;background:var(--pri);color:var(--on);border:0;border-radius:var(--rad);font:inherit;font-weight:700;cursor:pointer}
+.ghost{width:100%;min-height:42px;border:1px solid var(--pri);color:var(--pri);background:transparent;border-radius:var(--rad);font:inherit;font-weight:600;cursor:pointer}
+.hint{font-size:13px;color:var(--mut)}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 12px}
+.tbar .hint{flex:1;margin:0}
+.tap{min-height:44px;padding:6px 18px;border:2px solid var(--pri);background:var(--card);color:var(--pri);border-radius:var(--rad);font:inherit;font-weight:700;cursor:pointer}
+.tap[aria-pressed=true]{background:var(--pri);color:var(--on)}
+.small{min-height:40px;padding:6px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--rad);font:inherit;cursor:pointer}
+#stage{display:block;border-radius:12px;outline:1px solid var(--line);background:var(--bg);padding:16px;min-height:200px}
+.pop{position:absolute;z-index:9;width:280px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.pop b{display:block;margin-bottom:10px}
+.gl{font-size:13px;color:var(--mut);margin:8px 0 6px}
+.sws{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;justify-items:center}
+.sws.sh{grid-template-columns:repeat(7,1fr);gap:6px}
+.sw2{width:30px;height:30px;border-radius:50%;border:1px solid rgba(128,128,128,.45);cursor:pointer;padding:0}
+.sw2[aria-pressed=true]{outline:3px solid var(--pri);outline-offset:2px}
+.more{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);cursor:pointer;font-size:15px;position:relative}
+.rb{width:24px;height:24px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+.vh{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0}
+.pop .ghost{margin-top:10px}
+pre{overflow-x:auto;background:rgba(128,128,128,.1);border-radius:8px;padding:14px;font-size:13px;margin:10px 0 0;max-height:320px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+@media(max-width:760px){.ctl,.up{grid-template-columns:1fr}.modes{flex-direction:row;flex-wrap:wrap}.mode{flex:1}.go{width:100%}}
+.ptab{display:flex;gap:6px;margin-bottom:10px}
+.ptab button{flex:1;min-height:38px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+.ptab button[aria-pressed=true]{background:var(--pri);color:var(--on,#fff);border-color:var(--pri);font-weight:600}
+.sq{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.sq .sw2{width:auto;height:auto;aspect-ratio:1;border-radius:6px}
+.ci{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;justify-items:center}
+.ci .sw2{width:30px;height:30px;border-radius:50%}
+.sw2{border:1px solid rgba(128,128,128,.4);cursor:pointer;padding:0}
+.sw2[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.ownb{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mut);position:relative;min-height:40px;cursor:pointer}
+.ownb input{width:44px;height:34px;padding:2px;cursor:pointer}
+.ownb .rb{display:none;width:24px;height:24px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+.ownb.b{border-top:1px solid var(--line);padding-top:8px;color:var(--ink);font-size:15px}
+.ownb.b .rb{display:inline-block}
+.ownb.b input{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>อัปภาพหน้าจอ แล้วลองเปลี่ยนสี</h1>
+<p class="sub">อัปโหลดภาพหน้าจอ ระบบจะสร้างหน้าตาให้เหมือนภาพ จากนั้นเลือกสีได้ตามใจ ชอบแล้วกดคัดลอกโค้ดไปให้ Claude เขียนต่อ</p>
+
+<div class="box"><b>1. อัปโหลดภาพหน้าจอ</b>
+<div class="up"><label class="drop" id="drop" tabindex="0"><input type="file" id="file" accept="image/*" hidden><span id="dropt">ลากภาพมาวาง · กดเพื่อเลือกไฟล์ · หรือกด Ctrl+V วางภาพที่แคปไว้</span></label>
+<button class="go" id="go" type="button" disabled>สร้างหน้าจอจากภาพ</button></div>
+<p class="st" id="st">ตอนนี้แสดงตัวอย่างฟอร์ม “บันทึกโครงการ” ไว้ก่อน</p>
+<details id="keybox" class="keyb"><summary>ตั้งค่า API key (ต้องใช้ตอนสร้างหน้าจอจากภาพ)</summary>
+<div class="kr"><input type="password" id="key" placeholder="sk-ant-..." autocomplete="off" aria-label="Claude API key"><label class="ck"><input type="checkbox" id="remember" checked> จำไว้ในเบราว์เซอร์นี้</label><button type="button" class="small" id="delkey">ลบ key</button></div>
+<p class="hint">สร้าง key ได้ที่ <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> · คิดเงินตามการใช้งานจริง ครั้งละไม่กี่บาท · key เก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น ห้ามใส่ key ลงในไฟล์บน GitHub</p></details></div>
+
+<div class="box ctl">
+<div class="step"><b>2. เลือกสีหลัก</b><div class="dots" id="dots"></div>
+<label class="own">หรือเลือกสีเอง <input type="color" id="own" aria-label="เลือกสีเอง"></label></div>
+<div class="step"><b>3. เลือกพื้นหลัง</b><div class="modes" id="modes">
+<button type="button" class="mode" data-m="soft">อ่อนตามสีหลัก</button><button type="button" class="mode" data-m="white">ขาวสะอาด</button><button type="button" class="mode" data-m="dark">มืด</button></div></div>
+<div class="step"><b>4. ชอบแล้ว</b><button type="button" class="big" id="cpAll">คัดลอกโค้ดทั้งหน้า</button><button type="button" class="ghost" id="cpCss">คัดลอกเฉพาะโค้ดสี</button><p class="hint" id="cpmsg" style="margin:6px 0 0"></p></div>
+</div>
+
+<div class="tbar"><button type="button" class="tap" id="tap" aria-pressed="false">เปลี่ยนสีทีละจุด</button><span class="hint" id="taphint">อยากแก้เฉพาะบางส่วน? กดปุ่มนี้ แล้วแตะส่วนนั้นบนหน้าจอด้านล่าง</span><button type="button" class="small" id="rs">คืนค่าสีเดิม</button></div>
+<div id="stage"></div>
+
+<details class="box" style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">ดูโค้ดสีที่เลือกอยู่</summary><pre><code id="css"></code></pre></details>
+</div>
+<div class="pop" id="pop" hidden><b id="popt"></b><div class="ptab" id="ptab"><button type="button" data-t="a" aria-pressed="true">ชุดสีเดิม</button><button type="button" data-t="b" aria-pressed="false">Colors</button></div><div id="sws"></div><label class="ownb" id="ownl"><span class="rb" aria-hidden="true"></span><span id="ownt">สีอื่น</span><input type="color" id="popc" aria-label="เลือกสีอื่น"></label><button type="button" class="ghost" id="popx">ปิด</button></div>
+
+<template id="demo"><style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--ink)}
+.sec{display:grid;grid-template-columns:200px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.lab{background:var(--soft);padding:22px 20px;border-right:1px solid var(--line)}
+.lab b{display:block}.lab small{color:var(--mut);font-size:13px}
+.body{padding:16px 22px;background:var(--card)}
+.row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px 16px;margin:6px 0}
+.row>label{font-weight:600;font-size:14px;padding-top:10px}
+.req{color:var(--req)}
+select,input{width:100%;min-height:42px;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.hint{font-size:13px;color:var(--mut);margin:4px 0 0}
+.bud{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bh,.br{display:grid;grid-template-columns:2fr 1fr 1fr 60px;gap:10px;padding:10px 12px;align-items:center}
+.bh{background:var(--soft);font-weight:700;font-size:14px}
+.rem{text-align:right;font-weight:700;color:var(--pri)}
+.add{margin:12px;padding:8px 16px;border:1px dashed var(--pri);background:var(--tint);color:var(--pri);border-radius:8px;font:inherit;font-weight:600}
+.info{background:var(--tint);padding:14px 22px;font-size:14px}
+.foot{display:flex;justify-content:flex-end;padding:18px 22px;background:var(--card)}
+.save{padding:10px 22px;background:var(--pri);color:var(--on);border:0;border-radius:8px;font:inherit;font-weight:600}
+@media(max-width:700px){.sec,.row{grid-template-columns:1fr}}
+</style>
+<div class="card" data-v="line">
+<div class="sec"><div class="lab" data-v="soft"><b data-v="ink">ข้อมูลกลุ่มงาน</b></div><div class="body" data-v="card">
+<div class="row"><label data-v="ink">ปีงบประมาณ <span class="req" data-v="req">*</span></label><select><option>2570</option></select></div>
+<div class="row"><label data-v="ink">กลุ่มงานที่รับผิดชอบ <span class="req" data-v="req">*</span></label><select><option>— เลือกกลุ่มงาน —</option></select></div></div></div>
+<div class="sec"><div class="lab" data-v="soft"><b data-v="ink">ข้อมูลโครงการ</b></div><div class="body" data-v="card">
+<div class="row"><label data-v="ink">ชื่อโครงการ <span class="req" data-v="req">*</span></label><div><select><option>— เลือกชื่อโครงการ —</option></select><p class="hint" data-v="mut">ไม่มีในรายการ? เพิ่มได้ที่เมนู “เพิ่มข้อมูลโครงการ”</p></div></div>
+<div class="row"><label data-v="ink">ผู้รับผิดชอบโครงการ</label><select><option>— เลือกผู้รับผิดชอบ —</option></select></div>
+<div class="row"><label data-v="ink">ระดับ</label><select><option>— เลือกระดับ —</option></select></div></div></div>
+<div class="sec"><div class="lab" data-v="soft"><b data-v="ink">งบประมาณโครงการ</b><small data-v="mut">แยกตามแหล่งงบประมาณ</small></div><div class="body" data-v="card">
+<div class="bud" data-v="line"><div class="bh" data-v="soft"><span>แหล่งงบประมาณ</span><span>ได้รับจัดสรร</span><span>ใช้จริง</span><span>คงเหลือ</span></div>
+<div class="br"><select><option>— เลือกแหล่งงบประมาณ —</option></select><input placeholder="ได้รับจัดสรร"><input placeholder="ใช้จริง"><span class="rem" data-v="pri">0</span></div>
+<button type="button" class="add" data-v="tint">+ เพิ่มแหล่งงบประมาณ</button></div>
+<p class="hint" data-v="mut">บันทึกลง sheet masterdata แหล่งละ 1 แถว · คงเหลือคำนวณอัตโนมัติ</p></div></div>
+<div class="info" data-v="tint">เลือกปีงบประมาณและกลุ่มงาน เพื่อดูงบประมาณของกลุ่ม</div>
+<div class="foot" data-v="card"><button type="button" class="save" data-v="pri">บันทึกโครงการ</button></div>
+</div></template>
+
+<script>
+{
+const $=s=>document.querySelector(s),root=document.documentElement;
+const h2r=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mx=(a,b,t)=>"#"+h2r(a).map((x,i)=>Math.round(x+(h2r(b)[i]-x)*t).toString(16).padStart(2,"0")).join("");
+const PAL=[["เขียวเดิม","#1a7f6e"],["น้ำเงินราชการ","#1d4f91"],["ม่วงพรีเมียม","#5b3fa8"],["ส้มอบอุ่น","#c2571a"],["เทามินิมอล","#1f2937"],["แดงเลือดหมู","#8e1b2c"],["ชมพูกุหลาบ","#c2185b"],["พีชคอรัล","#d9532f"],["ทองไทย","#9a7413"],["มัสตาร์ด","#a16207"],["น้ำตาลกาแฟ","#6f4e37"],["เขียวมะกอก","#5b6b1f"],["เขียวมรกต","#047857"],["มิ้นต์","#0f9d84"],["ฟ้าทะเล","#0e7490"],["ฟ้าใส","#0284c7"],["ฟ้าพาสเทล","#4f7fe0"],["กรมท่า","#1e3a5f"],["คราม","#3730a3"],["ลาเวนเดอร์","#7457b8"],["ม่วงพลัม","#7b2d6b"],["เทาฟ้าสเลท","#475569"]];
+const LB={pri:"สีหลัก (ปุ่ม, ตัวเลขเด่น)","pri-h":"ปุ่มตอนเอาเมาส์ชี้",on:"ตัวอักษรบนปุ่ม",soft:"พื้นส่วนหัว / คอลัมน์หัวข้อ",tint:"พื้นกล่องแจ้ง / ปุ่มรอง",bg:"พื้นหลังหน้าเว็บ",card:"พื้นการ์ด / กล่องเนื้อหา",field:"พื้นช่องกรอก",ink:"ตัวอักษรหลัก",mut:"ตัวอักษรรอง",line:"เส้นขอบ",req:"เครื่องหมาย * / แจ้งเตือน"};
+const MN={soft:"พื้นอ่อน",white:"พื้นขาว",dark:"โหมดมืด"};
+let P=PAL[0][1],PN=PAL[0][0],M="soft",V={},edited=false,ED=false,K=null,IMG=null,BODY="";
+const css=()=>"/* ธีม: "+PN+" · "+MN[M]+" */\n:root{\n"+Object.keys(LB).map(k=>"  --"+k+": "+V[k]+";").join("\n")+"\n  --rad: 8px;\n}";
+function build(){const p=P;
+if(M==="dark"){const q=mx(p,"#ffffff",.3),b=mx(p,"#0a0a0a",.9);V={pri:q,"pri-h":mx(q,"#000000",.15),on:"#111111",soft:mx(b,q,.08),tint:mx(b,q,.16),bg:b,card:mx(b,"#ffffff",.05),field:b,ink:mx(q,"#f2f2f2",.9),mut:mx(q,"#9a9a9a",.75),line:mx(b,"#ffffff",.14),req:"#ff7a6b"}}
+else{V={pri:p,"pri-h":mx(p,"#000000",.2),on:"#ffffff",soft:mx(p,"#ffffff",.95),tint:mx(p,"#ffffff",.88),bg:mx(p,"#f4f4f4",.92),card:"#ffffff",field:"#ffffff",ink:mx(p,"#141414",.85),mut:mx(p,"#6b6b6b",.8),line:mx(p,"#e6e6e6",.88),req:"#c0392b"};
+if(M==="white")Object.assign(V,{bg:"#f3f4f6",soft:"#f8f9fa",line:"#e2e5e9"})}
+edited=false;root.style.colorScheme=M==="dark"?"dark":"light";
+document.querySelectorAll(".dot").forEach(d=>d.setAttribute("aria-pressed",d.dataset.p===P));
+document.querySelectorAll(".mode").forEach(d=>d.setAttribute("aria-pressed",d.dataset.m===M));
+$("#own").value=P;paint()}
+function paint(){for(const k in LB)root.style.setProperty("--"+k,V[k]);$("#css").textContent=css()}
+$("#dots").innerHTML=PAL.map(([n,c])=>`<button type="button" class="dot" data-p="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join("");
+$("#dots").addEventListener("click",e=>{const d=e.target.closest(".dot");if(d){P=d.dataset.p;PN=d.title;build()}});
+$("#own").addEventListener("input",e=>{P=e.target.value;PN="สีที่เลือกเอง "+P;build()});
+$("#modes").addEventListener("click",e=>{const d=e.target.closest(".mode");if(d){M=d.dataset.m;build()}});
+
+const stage=$("#stage"),sh=stage.attachShadow({mode:"open"});
+const BASE=`<style>:host{display:block;font:15px/1.55 "Noto Sans Thai",system-ui,sans-serif;color:var(--ink)}*{box-sizing:border-box}.hot{outline:3px dashed var(--req)!important;outline-offset:-2px}:host(.edit) *{cursor:pointer!important}</style>`;
+function clean(html){const d=new DOMParser().parseFromString("<body>"+html+"</body>","text/html");
+d.querySelectorAll("script,iframe,object,embed,link,meta,base,frame,frameset").forEach(n=>n.remove());
+d.querySelectorAll("*").forEach(el=>{for(const a of [...el.attributes]){const n=a.name.toLowerCase(),v=a.value.trim().toLowerCase();
+if(n.startsWith("on")||((n==="href"||n==="src"||n==="action"||n==="xlink:href"||n==="formaction")&&!v.startsWith("#")&&!v.startsWith("data:image/")))el.removeAttribute(a.name)}});
+d.querySelectorAll("style").forEach(s=>{s.textContent=s.textContent.replace(/@import[^;]*;?/gi,"").replace(/url\([^)]*\)/gi,"none")});
+return d.body.innerHTML}
+function show(html,keep){BODY=clean(html);sh.innerHTML=BASE+BODY;if(keep)try{localStorage.setItem("st-body",BODY)}catch(e){}}
+sh.addEventListener("submit",e=>e.preventDefault(),true);
+
+const pop=$("#pop");
+const LB2={...LB};
+function target(e){if(!ED)return null;const t=e.composedPath()[0];if(!(t instanceof Element))return null;
+return t.closest("select,input,textarea")||t.closest("[data-v]")||null}
+const keyOf=el=>el.matches("select,input,textarea")?"field":(LB[el.dataset.v]?el.dataset.v:"card");
+const BASIC=["#000000","#595959","#808080","#a6a6a6","#d0d0d0","#ffffff","#b0125a","#e8202a","#f26a1b","#f5a623","#ffc000","#ffe000","#a4d424","#2ecc2e","#0f7b5f","#00a8c6","#0050ef","#3b0fbd","#6a0dad","#5c0a63","#fcd5c4","#c49a6c","#8b4513","#5c3317","#f47ce0","#ffbf87","#fff59a","#8ff0a4","#87cefa","#c3b1f7"];
+const btn=x=>`<button type="button" class="sw2" data-c="${x}" aria-label="${x}" aria-pressed="${x===V[K]}" style="background:${x}"></button>`;
+let TAB="a";
+function sws(){const p=V.pri;
+const A=[mx(p,"#ffffff",.95),mx(p,"#ffffff",.88),mx(p,"#ffffff",.7),mx(p,"#ffffff",.45),mx(p,"#ffffff",.2),p,mx(p,"#000000",.3),"#ffffff","#f8f9fa","#f1f3f5","#e2e5e9","#9aa1ab","#5b6470","#1f2328","#0f1514","#161b22","#2a313c","#c0392b","#e67e22","#f1c40f","#27ae60"];
+$("#sws").innerHTML=TAB==="a"?`<div class="sq">${A.map(btn).join("")}</div>`:`<div class="ci">${BASIC.map(btn).join("")}</div>`;
+$("#popc").value=V[K];$("#ownl").classList.toggle("b",TAB==="b");$("#ownt").textContent=TAB==="a"?"สีอื่น":"สีอื่น ๆ…";
+document.querySelectorAll("#ptab button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===TAB))}
+$("#ptab").addEventListener("click",e=>{const b=e.target.closest("button");if(b){TAB=b.dataset.t;sws()}});
+function openPop(k,e){K=k;$("#popt").textContent="เปลี่ยนสี: "+LB2[K];sws();pop.hidden=false;
+const x=Math.min(e.pageX+8,document.documentElement.scrollWidth-288);pop.style.left=Math.max(8,x)+"px";pop.style.top=(e.pageY+12)+"px"}
+function setC(c){V[K]=c;edited=true;paint();sws()}
+sh.addEventListener("mouseover",e=>{sh.querySelectorAll(".hot").forEach(x=>x.classList.remove("hot"));const el=target(e);if(el)el.classList.add("hot")});
+sh.addEventListener("mousedown",e=>{if(ED)e.preventDefault()},true);
+sh.addEventListener("click",e=>{if(!ED)return;e.preventDefault();e.stopPropagation();const el=target(e);openPop(el?keyOf(el):"bg",e)},true);
+document.addEventListener("click",e=>{if(ED&&!pop.hidden&&!e.composedPath().some(n=>n===pop||n===stage||n===$("#tap")))pop.hidden=true});
+$("#sws").addEventListener("click",e=>{const b=e.target.closest(".sw2");if(b)setC(b.dataset.c)});
+$("#popc").addEventListener("input",e=>setC(e.target.value));
+$("#popx").addEventListener("click",()=>pop.hidden=true);
+$("#tap").addEventListener("click",()=>{ED=!ED;stage.classList.toggle("edit",ED);$("#tap").setAttribute("aria-pressed",ED);$("#tap").textContent=ED?"เสร็จแล้ว":"เปลี่ยนสีทีละจุด";
+$("#taphint").textContent=ED?"แตะส่วนไหนของหน้าจอด้านล่างก็ได้ (ขอบประ = ส่วนที่จะเปลี่ยน) แล้วเลือกสี":"อยากแก้เฉพาะบางส่วน? กดปุ่มนี้ แล้วแตะส่วนนั้นบนหน้าจอด้านล่าง";
+if(!ED){pop.hidden=true;sh.querySelectorAll(".hot").forEach(x=>x.classList.remove("hot"))}});
+$("#rs").addEventListener("click",()=>{pop.hidden=true;build()});
+
+function msg(t){$("#cpmsg").textContent=t;setTimeout(()=>$("#cpmsg").textContent="",3000)}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);msg(ok)}catch(e){msg("คัดลอกไม่ได้ ลองใหม่อีกครั้ง")}}
+$("#cpCss").addEventListener("click",()=>copy(css(),"คัดลอกโค้ดสีแล้ว"));
+$("#cpAll").addEventListener("click",()=>copy('<!DOCTYPE html>\n<html lang="th">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">\n<style>\n'+css()+'\nbody{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans Thai",system-ui,sans-serif}\n*{box-sizing:border-box}\n</style>\n</head>\n<body>\n'+BODY+'\n</body>\n</html>',"คัดลอกโค้ดทั้งหน้าแล้ว วางให้ Claude ได้เลย"));
+
+const st=$("#st");
+function status(t,err){st.textContent=t;st.classList.toggle("err",!!err)}
+async function shrink(f){const bm=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(bm.width,bm.height));
+const c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+return new Promise(r=>c.toBlob(r,"image/png"))}
+async function take(f){if(!f||!f.type.startsWith("image/")){status("ไฟล์นี้ไม่ใช่รูปภาพ",1);return}
+try{IMG=await shrink(f)}catch(e){status("เปิดภาพนี้ไม่ได้ ลองไฟล์อื่น",1);return}
+const u=URL.createObjectURL(IMG);$("#dropt").textContent="";const im=document.createElement("img");im.src=u;im.alt="ภาพที่อัปโหลด";
+const sp=document.createElement("span");sp.textContent="เปลี่ยนภาพ: กดหรือวางภาพใหม่";$("#dropt").append(im,sp);
+$("#go").disabled=false;status("ได้ภาพแล้ว กด “สร้างหน้าจอจากภาพ” ได้เลย")}
+const drop=$("#drop");
+$("#file").addEventListener("change",e=>take(e.target.files[0]));
+drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over")});
+drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");take(e.dataTransfer.files[0])});
+drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#file").click()}});
+document.addEventListener("paste",e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"));if(it)take(it.getAsFile())});
+
+const PROMPT=`You rebuild a UI screenshot as HTML so a user can try colour themes on it.
+Output ONLY one HTML fragment: a <style> block followed by the markup. No <html>, <head>, <body>, no scripts, no external images or fonts, no explanation, no markdown fences.
+Rules:
+- Reproduce the layout, spacing, sizes, text and labels of the screenshot as faithfully as possible. Keep all text exactly as shown (Thai stays Thai).
+- Every colour must be one of these CSS variables, never a literal colour: --pri (main brand colour: primary buttons, links, key numbers, active items), --pri-h (primary hover), --on (text on --pri), --soft (very light panels, side label columns, table headers), --tint (light accent fills: notices, secondary buttons, highlights), --bg (page background), --card (cards and content boxes), --field (inputs, selects), --ink (main text), --mut (secondary text, hints), --line (borders, dividers), --req (required marks, errors, warnings). Do not define these variables yourself and do not use :root.
+- Give every element whose background or text colour comes from a variable a data-v attribute naming that variable without dashes, e.g. <div class="side" data-v="soft">, <label data-v="ink">, <button data-v="pri">. Inputs and selects need no data-v.
+- Icons: use simple inline SVG or a plain character, coloured with currentColor.
+- Use class names prefixed "x-" and make it responsive (stack columns under 700px). The outer element must not set a page-level background.`;
+let busy=false;
+const keyIn=$("#key");try{const k=localStorage.getItem("ak");if(k)keyIn.value=k}catch(e){}
+function saveKey(){try{if($("#remember").checked&&keyIn.value.trim())localStorage.setItem("ak",keyIn.value.trim());else localStorage.removeItem("ak")}catch(e){}}
+keyIn.addEventListener("change",saveKey);$("#remember").addEventListener("change",saveKey);
+$("#delkey").addEventListener("click",()=>{keyIn.value="";try{localStorage.removeItem("ak")}catch(e){}status("ลบ key แล้ว")});
+const b64=bl=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(bl)});
+function errText(code,j){const m=j&&j.error&&j.error.message||"";
+if(code===401)return"API key ไม่ถูกต้อง ตรวจสอบ key อีกครั้ง";if(code===403)return"key นี้ไม่มีสิทธิ์ใช้งาน";
+if(code===429)return"ใช้งานถี่เกินไป รอสักครู่แล้วลองใหม่";if(code===529||code===503)return"Claude กำลังมีผู้ใช้มาก ลองใหม่อีกครั้ง";
+if(/credit|billing|balance/i.test(m))return"เครดิตในบัญชี API ไม่พอ เติมเครดิตที่ console.anthropic.com";return"สร้างไม่สำเร็จ ("+code+") "+m}
+$("#go").addEventListener("click",async()=>{if(busy||!IMG)return;
+const key=keyIn.value.trim();if(!key){$("#keybox").open=true;keyIn.focus();status("ใส่ API key ก่อน แล้วกดสร้างอีกครั้ง",1);return}
+saveKey();busy=true;$("#go").disabled=true;$("#go").textContent="กำลังสร้าง…";const t0=Date.now();
+const tick=setInterval(()=>status("Claude กำลังดูภาพและสร้างหน้าจอ… "+Math.round((Date.now()-t0)/1000)+" วินาที (ปกติ 30–90 วินาที)"),1000);
+try{const data=await b64(IMG);
+const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:16000,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:"image/png",data}},{type:"text",text:PROMPT+"\n\nRebuild the attached screenshot now."}]}]})});
+let j=null;try{j=await r.json()}catch(e){}
+if(!r.ok)throw{message:errText(r.status,j)};
+let h=(j.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("");const m=h.match(/```(?:html)?\s*([\s\S]*?)```/i);if(m)h=m[1];
+if(!/<\w+/.test(h))throw{message:"ไม่ได้โค้ดหน้าจอกลับมา ลองใหม่อีกครั้ง"};
+clearInterval(tick);show(h,1);status("เสร็จแล้ว ลองเลือกสีด้านล่างได้เลย"+(j.stop_reason==="max_tokens"?" (หน้ายาวมาก ท้ายหน้าอาจขาด)":""))}
+catch(e){clearInterval(tick);status(e&&e.message&&!(e instanceof TypeError)?e.message:"เชื่อมต่อ Claude ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่",1)}
+busy=false;$("#go").disabled=false;$("#go").textContent="สร้างหน้าจอจากภาพ"});
+
+let saved=null;try{saved=localStorage.getItem("st-body")}catch(e){}
+if(saved){show(saved);status("แสดงหน้าจอล่าสุดที่สร้างไว้")}else{show($("#demo").innerHTML)}
+build();
+}
+</script>
+</body>
+</html>
